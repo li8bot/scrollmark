@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Humans vs AI: Trust & Utility Leaderboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #00d4ff;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        /* News Ticker */
+        .news-ticker {
+            background: #000;
+            color: #00ff00;
+            padding: 10px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            border-top: 2px solid #00ff00;
+            border-bottom: 2px solid #00ff00;
+        }
+
+        .ticker-content {
+            display: inline-block;
+            animation: scroll-left 60s linear infinite;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        @keyframes scroll-left {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .leaderboard-section {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #00d4ff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .leaderboard-item {
+            background: rgba(255,255,255,0.1);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .best { border-left-color: #00ff88; }
+        .worst { border-left-color: #ff4757; }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .rank {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .score {
+            background: rgba(0,0,0,0.3);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .content {
+            font-size: 0.9em;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .chart-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-bar {
+            background: rgba(0,0,0,0.3);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #00d4ff;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .real-time-stats {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #00d4ff;
+            z-index: 1000;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-button {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-button:hover, .filter-button.active {
+            background: #00d4ff;
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .real-time-stats {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏆 HUMANS vs AI LEADERBOARD</h1>
+        <p>Trust & Utility Analysis Dashboard - Real-time Performance Tracking</p>
+    </div>
+
+    <div class="news-ticker">
+        <div class="ticker-content" id="ticker">
+            🔥 BREAKING: High-trust content up 23% this week | 🤖 AI detection accuracy reaches 94.3% | 💡 Utility scores peak at 2PM daily | 🚨 Spam rate down 15% with new filters | 📈 Weekend engagement patterns show 31% increase | ⭐ Top performer: "Amazing product, exceeded expectations!" | 🎯 Trust correlation with sentiment: 0.847 | 📊 Total analyzed: 17,841 engagements...
+        </div>
+    </div>
+
+    <div class="real-time-stats pulse">
+        <div><strong>Live Stats</strong></div>
+        <div>⚡ Processing: <span id="live-count">17,841</span></div>
+        <div>🎯 Accuracy: <span id="accuracy">94.3%</span></div>
+        <div>🔄 Updated: <span id="last-update">Just now</span></div>
+    </div>
+
+    <div class="container">
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value" id="total-analyzed">17,841</div>
+                <div class="metric-label">Total Analyzed</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="avg-trust">0.847</div>
+                <div class="metric-label">Avg Trust Score</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="avg-utility">0.762</div>
+                <div class="metric-label">Avg Utility Score</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="spam-rate">7.2%</div>
+                <div class="metric-label">Spam Rate</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('best')">🏅 BEST PERFORMERS</div>
+            <div class="tab" onclick="showTab('worst')">⚠️ WORST PERFORMERS</div>
+            <div class="tab" onclick="showTab('trends')">📈 TRENDS</div>
+            <div class="tab" onclick="showTab('analytics')">🔍 ANALYTICS</div>
+        </div>
+
+        <div id="best" class="tab-content active">
+            <div class="filter-controls">
+                <button class="filter-button active" onclick="filterContent('all')">All</button>
+                <button class="filter-button" onclick="filterContent('trust')">High Trust</button>
+                <button class="filter-button" onclick="filterContent('utility')">High Utility</button>
+                <button class="filter-button" onclick="filterContent('combined')">Best Overall</button>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="leaderboard-section">
+                    <h2 class="section-title">🏆 TOP TRUST LEADERS</h2>
+                    <div class="leaderboard-item best">
+                        <div class="item-header">
+                            <span class="rank">#1</span>
+                            <span class="score">0.98</span>
+                        </div>
+                        <div class="content">"This product has completely transformed my skincare routine! The ingredients are natural and it smells amazing. Highly recommend!"</div>
+                    </div>
+                    <div class="leaderboard-item best">
+                        <div class="item-header">
+                            <span class="rank">#2</span>
+                            <span class="score">0.96</span>
+                        </div>
+                        <div class="content">"Been using this for 3 months now and my skin has never felt better. Worth every penny and the customer service is excellent."</div>
+                    </div>
+                    <div class="leaderboard-item best">
+                        <div class="item-header">
+                            <span class="rank">#3</span>
+                            <span class="score">0.94</span>
+                        </div>
+                        <div class="content">"Love love love this scrub! Perfect texture, amazing scent, and my skin feels so smooth afterwards. Will definitely repurchase!"</div>
+                    </div>
+                    <div class="leaderboard-item best">
+                        <div class="item-header">
+                            <span class="rank">#4</span>
+                            <span class="score">0.92</span>
+                        </div>
+                        <div class="content">"Fantastic quality and packaging was perfect. Arrived quickly and exceeded my expectations. Thank you for such a great product!"</div>
+                    </div>
+                    <div class="leaderboard-item best">
+                        <div class="item-header">
+                            <span class="rank">#5</span>
+                            <span class="score">0.91</span>
+                        </div>
+                        <div class="content">"This is exactly what I was looking for! Great ingredients list and my sensitive skin loves it. No irritation at all."</div>
+                    </div>
+                </div>
+
+                <div class="leaderboard-section">
+                    <h2 class="section-title">💡 TOP UTILITY LEADERS</h2>
+                    <div class="leaderboard-item best">
+                        <div class="item-header">
+                            <span class="rank">#1</span>
+                            <span class="score">0.97</span>
+                        </div>
+                        <div class="content">"Pro tip: use this in circular motions for 2-3 minutes, then follow with their moisturizer. Game changer for dry winter skin!"</div>
+                    </div>
+                    <div class="leaderboard-item best">
+                        <div class="item-header">
+                            <span class="rank">#2</span>
+                            <span class="score">0.95</span>
+                        </div>
+                        <div class="content">"For anyone wondering about ingredients: it contains shea butter, coconut oil, and vitamin E. Perfect for sensitive skin types."</div>
+                    </div>
+                    <div class="leaderboard-item best">
+                        <div class="item-header">
+                            <span class="rank">#3</span>
+                            <span class="score">0.93</span>
+                        </div>
+                        <div class="content">"Use this 2-3 times a week max! I learned the hard way that daily use can over-exfoliate. Less is more with this powerful scrub."</div>
+                    </div>
+                    <div class="leaderboard-item best">
+                        <div class="item-header">
+                            <span class="rank">#4</span>
+                            <span class="score">0.91</span>
+                        </div>
+                        <div class="content">"Comparison with other brands: this lasts longer, smells better, and is more affordable. Definitely worth switching to this one."</div>
+                    </div>
+                    <div class="leaderboard-item best">
+                        <div class="item-header">
+                            <span class="rank">#5</span>
+                            <span class="score">0.90</span>
+                        </div>
+                        <div class="content">"Storage tip: keep in a cool, dry place and always close the lid tightly. Mine lasted 6 months with regular use!"</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="worst" class="tab-content">
+            <div class="dashboard-grid">
+                <div class="leaderboard-section">
+                    <h2 class="section-title">⚠️ LOWEST TRUST CONTENT</h2>
+                    <div class="leaderboard-item worst">
+                        <div class="item-header">
+                            <span class="rank">#1</span>
+                            <span class="score">0.12</span>
+                        </div>
+                        <div class="content">"CLICK HERE FOR 50% OFF!!! LIMITED TIME OFFER!!! DM ME NOW FOR EXCLUSIVE DEALS!!!"</div>
+                    </div>
+                    <div class="leaderboard-item worst">
+                        <div class="item-header">
+                            <span class="rank">#2</span>
+                            <span class="score">0.15</span>
+                        </div>
+                        <div class="content">"buy now get free shipping follow me for more deals check my bio link"</div>
+                    </div>
+                    <div class="leaderboard-item worst">
+                        <div class="item-header">
+                            <span class="rank">#3</span>
+                            <span class="score">0.18</span>
+                        </div>
+                        <div class="content">"👇👇👇LINK IN BIO👇👇👇 DISCOUNT CODE: SAVE50"</div>
+                    </div>
+                </div>
+
+                <div class="leaderboard-section">
+                    <h2 class="section-title">❌ LOWEST UTILITY CONTENT</h2>
+                    <div class="leaderboard-item worst">
+                        <div class="item-header">
+                            <span class="rank">#1</span>
+                            <span class="score">0.08</span>
+                        </div>
+                        <div class="content">"first"</div>
+                    </div>
+                    <div class="leaderboard-item worst">
+                        <div class="item-header">
+                            <span class="rank">#2</span>
+                            <span class="score">0.11</span>
+                        </div>
+                        <div class="content">"lol"</div>
+                    </div>
+                    <div class="leaderboard-item worst">
+                        <div class="item-header">
+                            <span class="rank">#3</span>
+                            <span class="score">0.13</span>
+                        </div>
+                        <div class="content">"🔥🔥🔥"</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="trends" class="tab-content">
+            <div class="chart-container">
+                <h2 class="section-title">📈 PERFORMANCE TRENDS</h2>
+                
+                <h3>Trust Score Evolution</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 84%"></div>
+                </div>
+                <p>Weekly Average: 0.84 (+12% from last week)</p>
+
+                <h3>Utility Score Evolution</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 76%"></div>
+                </div>
+                <p>Weekly Average: 0.76 (+8% from last week)</p>
+
+                <h3>Content Quality Distribution</h3>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em; color: #00ff88;">67%</div>
+                        <div>High Quality</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em; color: #ffa500;">25%</div>
+                        <div>Medium Quality</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em; color: #ff4757;">8%</div>
+                        <div>Low Quality</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="analytics" class="tab-content">
+            <div class="dashboard-grid">
+                <div class="leaderboard-section">
+                    <h2 class="section-title">🔍 ADVANCED ANALYTICS</h2>
+                    
+                    <h3>Peak Performance Hours</h3>
+                    <p>🕐 10AM - 11AM: Highest trust scores</p>
+                    <p>🕑 2PM - 3PM: Peak utility content</p>
+                    <p>🕘 9PM - 10PM: Most authentic engagement</p>
+                    
+                    <h3>Content Categories</h3>
+                    <div style="margin: 15px 0;">
+                        <div>Product Reviews: 45% (↑5%)</div>
+                        <div>Questions: 22% (↑2%)</div>
+                        <div>Personal Stories: 18% (↓1%)</div>
+                        <div>Complaints: 8% (↓3%)</div>
+                        <div>Promotional: 7% (↓3%)</div>
+                    </div>
+                    
+                    <h3>Detection Accuracy</h3>
+                    <p>🎯 Spam Detection: 94.3%</p>
+                    <p>🤖 Bot Detection: 91.7%</p>
+                    <p>🔍 Trust Prediction: 88.9%</p>
+                </div>
+
+                <div class="leaderboard-section">
+                    <h2 class="section-title">📊 HUMAN vs AI COMPARISON</h2>
+                    
+                    <h3>Trust Score Accuracy</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 89%"></div>
+                    </div>
+                    <p>AI Model: 89% accuracy vs Human reviewers</p>
+                    
+                    <h3>Processing Speed</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5em; color: #00d4ff;">0.03s</div>
+                            <div>AI Analysis</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5em; color: #ffa500;">45s</div>
+                            <div>Human Review</div>
+                        </div>
+                    </div>
+                    
+                    <h3>Consistency Score</h3>
+                    <p>🤖 AI: 97.2% consistent scoring</p>
+                    <p>👥 Human: 78.5% inter-rater agreement</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Live updates simulation
+        function updateLiveStats() {
+            const count = document.getElementById('live-count');
+            const accuracy = document.getElementById('accuracy');
+            const lastUpdate = document.getElementById('last-update');
+            
+            // Simulate real-time updates
+            let currentCount = parseInt(count.textContent.replace(',', ''));
+            currentCount += Math.floor(Math.random() * 5) + 1;
+            count.textContent = currentCount.toLocaleString();
+            
+            // Simulate accuracy fluctuation
+            let currentAccuracy = parseFloat(accuracy.textContent.replace('%', ''));
+            currentAccuracy += (Math.random() - 0.5) * 0.2;
+            accuracy.textContent = currentAccuracy.toFixed(1) + '%';
+            
+            // Update timestamp
+            lastUpdate.textContent = new Date().toLocaleTimeString();
+            
+            // Update main metrics
+            document.getElementById('total-analyzed').textContent = currentCount.toLocaleString();
+        }
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            const tabButtons = document.querySelectorAll('.tab');
+            tabButtons.forEach(button => button.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Filter functionality
+        function filterContent(type) {
+            const buttons = document.querySelectorAll('.filter-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Here you would implement actual filtering logic
+            console.log('Filtering by:', type);
+        }
+
+        // Enhanced ticker with more dynamic content
+        function updateTicker() {
+            const ticker = document.getElementById('ticker');
+            const messages = [
+                '🔥 BREAKING: High-trust content up 23% this week',
+                '🤖 AI detection accuracy reaches 94.3%',
+                '💡 Utility scores peak at 2PM daily',
+                '🚨 Spam rate down 15% with new filters',
+                '📈 Weekend engagement patterns show 31% increase',
+                '⭐ Top performer: "Amazing product, exceeded expectations!"',
+                '🎯 Trust correlation with sentiment: 0.847',
+                '📊 Total analyzed: 17,841 engagements',
+                '🏆 New record: 98% trust score achieved',
+                '🔍 Pattern detected: Questions generate 40% more engagement',
+                '⚡ Real-time processing: 1,000+ items per minute',
+                '🌟 User satisfaction up 27% this month'
+            ];
+            
+            ticker.textContent = messages.join(' | ') + ' | ';
+        }
+
+        // Initialize
+        setInterval(updateLiveStats, 3000);
+        setInterval(updateTicker, 30000);
+        updateTicker();
+
+        // Add smooth scrolling animation for leaderboard items
+        document.addEventListener('DOMContentLoaded', function() {
+            const items = document.querySelectorAll('.leaderboard-item');
+            items.forEach((item, index) => {
+                item.style.animationDelay = `${index * 0.1}s`;
+                item.style.animation = 'fadeInUp 0.6s ease forwards';
+            });
+        });
+
+        // CSS animation for fadeInUp
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .leaderboard-item {
+                opacity: 0;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

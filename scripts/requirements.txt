@@ -1,6 +1,0 @@
-Flask
-Flask-Cors
-pandas
-tqdm
-transformers
-torch # Required by transformers for PyTorch backend
